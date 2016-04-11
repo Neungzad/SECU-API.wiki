@@ -1,4 +1,4 @@
-# Getting Started
+# Table of contents
 1. [Structure] (https://github.com/Neungzad/SECU-API/wiki/_new#1-structure)
 1. Configuration 
 1. Migration
