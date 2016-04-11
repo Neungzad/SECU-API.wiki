@@ -1,9 +1,9 @@
 # Table of contents
-1. [Structure] (https://github.com/Neungzad/SECU-API/wiki/_new#1-structure)
+1. [Structure] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#1-structure)
 1. Configuration 
 1. Migration
 1. Model
-1. [Route] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started/_edit#5-route-official-doc)
+1. [Route] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#5-route-official-doc)
 1. Controller
 1. Domain
 1. Testing
