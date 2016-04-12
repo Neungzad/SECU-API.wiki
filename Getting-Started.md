@@ -56,7 +56,7 @@ DB_USERNAME=root
 DB_PASSWORD=
 ```
 
-## 3. Migration
+## 3. Migration [Official Doc] (https://laravel.com/docs/5.0/migrations)
 
 ตอนนี้ในระบบได้มีการสร้าง migration file ไว้แล้ว เราสามารถสร้าง table โดยอัตโนมัติได้เลย โดยใช้คำสั่ง 
 
@@ -64,7 +64,7 @@ DB_PASSWORD=
 php artisan migrate:refresh --seed
 ```
 
-### 3.1 ขั้นตอนการสร้าง Migration [Official Doc] (https://laravel.com/docs/5.0/migrations)
+### 3.1 ขั้นตอนการสร้าง Migration 
 
 เราสามารถสร้าง database schema สำหรับ migration ได้ โดยการเปิด `terminal/command prompt` แล้วใช้คำสั่ง
 
@@ -105,9 +105,39 @@ class CreateCoursesTable extends Migration
 php artisan migrate
 ```
 
-## 4. Model
+## 4. Model [Official Doc] (https://laravel.com/docs/5.1/eloquent)
 
+ตอนนี้เราจะทำการสร้าง `Course model` ขึ้นมา ซึ่งจะอยู่ที่ `App/Course.php` 
 
+```PHP
+<?php namespace App;
+
+use Illuminate\Database\Eloquent\Model;
+
+class Course extends Model {
+
+	protected $table = "course"; // ชื่อตาราง 
+
+	protected $primaryKey = "course_id"; // ชื่อ field Primary Key
+
+	protected $fillable = ["course_number", "course_name", "course_description"];  
+
+	protected $dates = [];
+
+	public static $rules = [
+		// Validation rules
+	];
+
+	public function metas()
+	{
+		// กำหนด relation โดย CourseMeta model ที่เราจะเชื่อมด้วย เป็นแบบ one-to-many
+		return $this->hasMany("App\CourseMeta", "course_id", "course_id");  
+	}
+
+}
+```
+
+ข้อมูลเกี่ยวกับ relation เพิ่มเติม [Eloquent: Relationships] (https://laravel.com/docs/5.1/eloquent-relationships)
 
 ## 5. Route [Official Doc] (https://lumen.laravel.com/docs/5.2/routing)
 
@@ -161,8 +191,293 @@ $app->group([
 | http://localhost/SECU-API/course/{id} | DELETE | CourseController@remove | Delete Courses by id |
 | http://localhost/SECU-API/course/{courseId}/meta/{metaKey} | GET | CourseController@getMetaByKey | [example] Get only meta value |
 
-## 6. Controller
+## 6. Controller [Official Doc] (https://lumen.laravel.com/docs/5.2/controllers)
+
+เราได้มีการสร้าง Controller ที่เป็นเหมือน Template สำหรับการทำ CRUD (Create, Read, Update, Delete) โดยมีอยู่ 2 ไฟล์ ได้แก่
+* `App\Http\Controllers\RESTActions.php` - จะเป็น template ที่มี action สำหรับการทำ `CRUD ของ table ธรรมดา ไม่ได้มี meta table` 
+
+```PHP
+<?php namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+trait RESTActions {
+
+	public function all()
+	{
+		$m = self::MODEL;
+		return $this->respond(Response::HTTP_OK, $m::all());
+	}
+
+	public function get($id)
+	{
+		$m = self::MODEL;
+		$model = $m::find($id);
+		if(is_null($model)){
+			return $this->respond(Response::HTTP_NOT_FOUND);
+		}
+		return $this->respond(Response::HTTP_OK, $model);
+	}
+
+	public function add(Request $request)
+	{
+		$m = self::MODEL;
+		$this->validate($request, $m::$rules);
+		return $this->respond(Response::HTTP_CREATED, $m::create($request->all()));
+	}
+
+	public function put(Request $request, $id)
+	{
+		$m = self::MODEL;
+		$this->validate($request, $m::$rules);
+		$model = $m::find($id);
+		if(is_null($model)){
+			return $this->respond(Response::HTTP_NOT_FOUND);
+		}
+		$model->update($request->all());
+		return $this->respond(Response::HTTP_OK, $model);
+	}
+
+	public function remove($id)
+	{
+		$m = self::MODEL;
+		if(is_null($m::find($id))){
+			return $this->respond(Response::HTTP_NOT_FOUND);
+		}
+		$m::destroy($id);
+		return $this->respond(Response::HTTP_OK, "Deleted");
+	}
+
+    protected function respond($status, $data = [])
+    {
+    	return response()->json($data, $status);
+    }
+
+}
+```
+
+* `App\Http\Controllers\RESTMetaActions.php` - จะเป็น template ที่มี action สำหรับการทำ `CRUD ของ table ที่มี meta table`
+
+```PHP
+<?php namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+trait RESTMetaActions {
+
+	public function all()
+	{
+		$m = self::MODEL;
+		$mMeta = self::META_MODEL;
+		$resule = [];
+
+		$modelMajor = $m::all();
+		foreach ($modelMajor as $key => $row) {
+			$tempResult = $row;
+			$tempResult['meta'] = $mMeta::where($row->getKeyName(), $row->getKey())->get();
+			$resule[] = $tempResult;
+		}
+
+		return $this->respond(Response::HTTP_OK, $resule);
+	}
+
+	public function get($id)
+	{
+		$m = self::MODEL;
+		$mMeta = self::META_MODEL;
+
+		$model = $m::find($id);
+		if(is_null($model)){
+			return $this->respond(Response::HTTP_NOT_FOUND);
+		}
+
+		$model['meta'] = $mMeta::where($model->getKeyName(), $model->getKey())->get();
+
+		return $this->respond(Response::HTTP_OK, $model);
+	}
+
+	public function add(Request $request)
+	{
+		$m = self::MODEL;
+		$this->validate($request, $m::$rules);
+		$model = $m::create($request->all());
+		if($model){
+			// insert meta
+			$mMeta = self::META_MODEL;
+			$metaInputs = $request->input('meta');			
+			foreach ($metaInputs as $key => $value) {				
+				$metaRow[$model->getKeyName()] = $model->getKey();
+				$metaRow[self::FIELD_METAKEY] = $key;
+				$metaRow[self::FIELD_METAVALUE] = $value;
+
+				$dataArr[] = $metaRow;
+			}			
+			$mMeta::insert($dataArr);
+			
+			// get all meta
+			$model['meta'] = $mMeta::where($model->getKeyName(), $model->getKey())->get();
+		}else{
+			return $this->respond(Response::HTTP_NOT_FOUND);			
+		}
+		
+		return $this->respond(Response::HTTP_CREATED, $model);
+	}
+
+	public function put(Request $request, $id)
+	{
+		$m = self::MODEL;
+		$mMeta = self::META_MODEL;
+
+		$this->validate($request, $m::$rules);
+		$model = $m::find($id);
+		if(is_null($model)){
+			return $this->respond(Response::HTTP_NOT_FOUND);
+		}	
+		$model->update($request->all());
+
+		// delete meta 
+		$mMeta::where($model->getKeyName(), $model->getKey())->delete();
+		// insert meta
+		$metaInputs = $request->input('meta');			
+		foreach ($metaInputs as $key => $value) {				
+			$metaRow[$model->getKeyName()] = $model->getKey();
+			$metaRow[self::FIELD_METAKEY] = $key;
+			$metaRow[self::FIELD_METAVALUE] = $value;
+
+			$dataArr[] = $metaRow;
+		}			
+		$mMeta::insert($dataArr);
+
+		// get all meta
+		$model['meta'] = $mMeta::where($model->getKeyName(), $model->getKey())->get();
+
+		return $this->respond(Response::HTTP_OK, $model);
+	}
+
+	public function remove($id)
+	{
+		$m = self::MODEL;
+		$model = $m::find($id);
+		if(is_null($model)){
+			return $this->respond(Response::HTTP_NOT_FOUND);
+		}
+		
+		// delete meta
+		$mMeta = self::META_MODEL;
+		$mMeta::where($model->getKeyName(), $model->getKey())->delete();
+
+		// delete major
+		$m::destroy($id);
+
+		return $this->respond(Response::HTTP_OK, "Deleted");
+	}
+
+    protected function respond($status, $data = [])
+    {
+    	return response()->json($data, $status);
+    }
+
+}
+```
+
+### 6.1 การสร้าง Controller โดยใช้งาน template 
+
+ต่อมาเราจะทำการสร้าง `App\Http\Controllers\CourseController.php` โดย `Course Controller` มี `Meta Table` ด้วย เราจึงเขียน code ดังนี้
+
+```PHP
+<?php namespace App\Http\Controllers;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Response;
+
+// สำหรับเรียกใช้งาน Domain ที่ต้องการ (ที่เก็บ Business logic)
+use App\Http\Domains\CourseManagement\CourseDomain;
+
+class CourseController extends Controller {
+
+	/************************************************************
+	 *         Default CRUD (All,Create,read,update,delete)     *
+	 ************************************************************/
+
+	const MODEL = "App\Course";
+
+	// เพิ่มเสำหรับ table ที่มี Meta
+	const META_MODEL = "App\CourseMeta";    
+	const FIELD_METAKEY = "course_metakey";  // meta_key field name
+	const FIELD_METAVALUE = "course_metavalue"; // meta_value field name
+
+	/**
+	 * สำหรับ Meta ให้ใช้
+	 * use RESTMetaActions;
+	 *
+	 * แต่ถ้า table ธรรมดาให้ใช้
+	 * use RESTActions;
+	 */
+	use RESTMetaActions;  
+
+
+
+	/************************************************************
+	 *     Addition Custom function for each controller kub     *
+	 ************************************************************/
+
+	public function getMetaByKey($courseId, $metaKey)
+	{
+		$result = CourseDomain::getMetaByKey($courseId, $metaKey);
+
+		if(is_null($result)){
+			return $this->respond(Response::HTTP_NOT_FOUND);
+		}
+
+		return $this->respond(Response::HTTP_OK, $result);
+	}	
+
+}
+```
 
 ## 7. Domain
 
+ในส่วนนี้จะเป็นส่วนที่เราทำมาเพื่อเก็บในส่วนของ `Business logic` ของเราในแต่ละ module และ จะถูกเรียกใช้งานโดย `controller` (ตาม ตย. ด้านบน) ซึ่งต่อไปเราจะทำการสร้าง `app\Http\Domains\CourseManagement\CourseDomain.php` 
+
+```PHP
+<?php namespace App\Http\Domains\CourseManagement;
+
+// ดึง model ที่ต้องการมาใช้งาน 
+use App\Course;
+
+class CourseDomain {
+
+	public static function getMetaByKey($courseId, $metaKey)
+	{
+		// ดึงข้อมูล course by id
+		$course = Course::find($courseId);
+
+		// ทำการดึง meta ออกมาโดยใช้ ORM ที่ต้องกำหนดค่าความสัมพันธ์ที่ model 
+		$keyValue = $course->metas->where('course_metakey', $metaKey)->first();
+
+		// return เฉพาะค่า value ที่ต้องการเท่านั้น
+		return $keyValue->course_metavalue;
+	}
+
+	/* 
+	  Write your awesome function here ...
+	*/
+}
+```
+
 ## 8. Testing
+
+เราสามารถใช้งาน [POSTMAN] (https://www.getpostman.com/) ช่วยในการทดสอบ api ได้ 
+
+| Url | Type | Controller | Description |
+|---------------|----------|--------------|----------------------------------------------------------------|
+| http://localhost/SECU-API/course | GET | CourseController@all | All Courses |
+| http://localhost/SECU-API/course/{id} | GET | CourseController@get | Fetch Courses By id  |
+| http://localhost/SECU-API/course | POST | CourseController@add | Create a course record |
+| http://localhost/SECU-API/course/{id} | PUT | CourseController@put | Update Course by id |
+| http://localhost/SECU-API/course/{id} | DELETE | CourseController@remove | Delete Courses by id |
+| http://localhost/SECU-API/course/{courseId}/meta/{metaKey} | GET | CourseController@getMetaByKey | [example] Get only meta value |
+
+![postman](https://www.getpostman.com/img/v2/homepage/light-theme-main-view-min.png)
