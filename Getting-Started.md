@@ -35,9 +35,79 @@
 
 ## 2. Configuration
 
+ทำการ Clone โปรเจคไปที่เครื่องของตัวเอง เข้าไปที่ Folder `SECU-API/` หลังจากนั้นแล้วใช้คำสั่ง `composer install` เพื่อโหลดไลบารี่ที่เกี่ยวข้อง หากสำเร็จจะพบว่ามีโฟลเดอร์ Vendor แสดงขึ้นมา ตาม path นี้
+
+```
+SECU-API/vendor/..
+```
+
+ทำการสร้าง `Database` ขึ้นมา อาจจะสร้างผ่าน phpmyadmin หรือโปรแกรมอื่น ๆ หลังจากนั้นทำการ `copy` ไฟล์ `SECU-API/.env.example` แล้วเปลี่ยนชื่อเป็น `SECU-API/.env` แก้ไขรายละเอียดให้ตรงกับฐานข้อมูลภายเครื่องเรา
+
+```PHP
+APP_ENV=local
+APP_DEBUG=true
+APP_KEY=dDW23POalijcJDiwjd
+
+DB_CONNECTION=mysql
+DB_HOST=localhost
+DB_PORT=3306
+DB_DATABASE=secu_db
+DB_USERNAME=root
+DB_PASSWORD=
+```
+
 ## 3. Migration
 
+ตอนนี้ในระบบได้มีการสร้าง migration file ไว้แล้ว เราสามารถสร้าง table โดยอัตโนมัติได้เลย โดยใช้คำสั่ง 
+
+```
+php artisan migrate:refresh --seed
+```
+
+### 3.1 ขั้นตอนการสร้าง Migration [Official Doc] (https://laravel.com/docs/5.0/migrations)
+
+เราสามารถสร้าง database schema สำหรับ migration ได้ โดยการเปิด `terminal/command prompt` แล้วใช้คำสั่ง
+
+```
+php artisan make:migration create_courses_table –create=courses
+```
+
+มันจะทำการสร้าง migration file อยู่ภายใต้ `database/migration` หลังจากนั้นเราจะทำการแก้ไขไฟล์ และเพิ่มเติม field ที่ต้องการ
+
+```PHP
+class CreateCoursesTable extends Migration
+{
+    
+    public function up()
+    {
+        Schema::create('course', function(Blueprint $table) {
+            $table->bigIncrements('course_id');
+            $table->string('course_number', 20);
+            $table->string('course_name', 250);
+            $table->text('course_description');
+            // Constraints declaration
+            $table->timestamps();
+        });
+    }
+
+    public function down()
+    {
+        Schema::drop('course');
+    }
+}
+```
+
+รายละเอียดของ field แบบต่าง ๆ ดูได้จาก [writing-migrations] (https://laravel.com/docs/5.1/migrations#writing-migrations)
+
+เพือที่จะสร้าง table ใน database ของเรา สามารถใช้คำสั่งนี้ 
+
+```
+php artisan migrate
+```
+
 ## 4. Model
+
+
 
 ## 5. Route [Official Doc] (https://lumen.laravel.com/docs/5.2/routing)
 
