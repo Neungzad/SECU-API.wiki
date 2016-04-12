@@ -4,7 +4,7 @@
 1. [Migration] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#3-migration-official-doc)
 1. [Model] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#4-model-official-doc)
 1. [Route] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#5-route-official-doc)
-1. [Controller] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#5-route-official-doc)
+1. [Controller] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#6-controller-official-doc)
 1. [Domain] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#7-domain)
 1. [Testing] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#8-testing)
 
