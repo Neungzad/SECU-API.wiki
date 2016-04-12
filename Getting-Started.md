@@ -1,12 +1,12 @@
 # Table of contents
 1. [Structure] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#1-structure)
-1. Configuration 
-1. Migration
-1. Model
+1. [Configuration] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#2-configuration)
+1. [Migration] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#3-migration-official-doc)
+1. [Model] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#4-model-official-doc)
 1. [Route] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#5-route-official-doc)
-1. Controller
-1. Domain
-1. Testing
+1. [Controller] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#5-route-official-doc)
+1. [Domain] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#7-domain)
+1. [Testing] (https://github.com/Neungzad/SECU-API/wiki/Getting-Started#8-testing)
 
 ## 1. Structure
 อธิบายถึงโครงสร้าง Folder ของโปรเจคนี้ โดยจะแสดงเฉพาะในส่วนของ folder ที่สำคัญ ๆ ดังนี้  
@@ -470,14 +470,15 @@ class CourseDomain {
 ## 8. Testing
 
 เราสามารถใช้งาน [POSTMAN] (https://www.getpostman.com/) ช่วยในการทดสอบ api ได้ 
+`http://localhost/SECU-API/course`
 
 | Url | Type | Controller | Description |
 |---------------|----------|--------------|----------------------------------------------------------------|
-| http://localhost/SECU-API/course | GET | CourseController@all | All Courses |
-| http://localhost/SECU-API/course/{id} | GET | CourseController@get | Fetch Courses By id  |
-| http://localhost/SECU-API/course | POST | CourseController@add | Create a course record |
-| http://localhost/SECU-API/course/{id} | PUT | CourseController@put | Update Course by id |
-| http://localhost/SECU-API/course/{id} | DELETE | CourseController@remove | Delete Courses by id |
-| http://localhost/SECU-API/course/{courseId}/meta/{metaKey} | GET | CourseController@getMetaByKey | [example] Get only meta value |
+| /course | GET | CourseController@all | All Courses |
+| /course/{id} | GET | CourseController@get | Fetch Courses By id  |
+| /course | POST | CourseController@add | Create a course record |
+| /course/{id} | PUT | CourseController@put | Update Course by id |
+| /course/{id} | DELETE | CourseController@remove | Delete Courses by id |
+| /course/{courseId}/meta/{metaKey} | GET | CourseController@getMetaByKey | [example] Get only meta value |
 
 ![postman](https://www.getpostman.com/img/v2/homepage/light-theme-main-view-min.png)
